@@ -49,7 +49,7 @@ internal data class PopScenario(
                 id = json.optString("id").ifBlank { UUID.randomUUID().toString() },
                 name = json.optString("name", "N5CR4").ifBlank { "N5CR4" },
                 targetUrl = json.optString("targetUrl", ""),
-                count = json.optInt("count", 8).coerceIn(1, 30),
+                count = json.optInt("count", 8).coerceIn(0, 1_000_000),
                 messageMode = json.optInt("messageMode", 0).coerceIn(0, 1),
                 messages = messages,
                 repeatMessage = json.optString("repeatMessage", "تنبيه!"),

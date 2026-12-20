@@ -46,14 +46,14 @@ class MainActivity : Activity() {
     companion object {
         private const val IMAGE_PICKER_REQUEST = 4102
         private const val PAGES_BASE_URL =
-    "https://ailrhame.github.io/klencod-kotlin-N5CR4_PopUp_v2_1_1_Fragment_Image_Fix/"
+            "https://ailrhame.github.io/klencod-kotlin-N5CR4_PopUp_NativeAlerts_NoCounter_v4/"
         private const val PREFS_NAME = "n5cr4_popup_ui"
         private const val PREF_THEME = "theme"
         private const val THEME_COMMAND = "command"
         private const val THEME_OBSIDIAN = "obsidian"
         private const val MAX_MESSAGE_LENGTH = 500
         private const val MAX_NAME_LENGTH = 60
-private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
+        private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
     }
 
     private data class Palette(
@@ -304,10 +304,10 @@ private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
         addCard { addView(imageCard) }
 
         addSectionTitle("إعدادات التنبيهات", "حد أقصى 30 تنبيهاً لكل رابط، من دون عداد داخل النافذة")
-        val count = createField("1 - 30", draft.count.toString(), false, InputType.TYPE_CLASS_NUMBER)
+        val count = createField("1 - ∞  (0 = بلا نهاية)", draft.count.toString(), false, InputType.TYPE_CLASS_NUMBER)
         countInput = count
         count.addTextChangedListener(simpleWatcher { value ->
-            draft.count = value.toIntOrNull()?.coerceIn(1, 30) ?: 1
+            draft.count = value.toIntOrNull()?.coerceIn(0, MAX_COUNT) ?: 1
             updateLivePreview()
         })
         addLabeledField("عدد التنبيهات", count)
@@ -627,20 +627,20 @@ private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
         val name = draft.name.ifBlank { "N5CR4" }
         val sequence = if (draft.messageMode == 1) listOf(draft.repeatMessage) else draft.messages
         val firstMessages = buildList {
-            for (index in 0 until minOf(draft.count.coerceIn(1, 30), 4)) {
+            for (index in 0 until (if (draft.count == 0) 4 else minOf(draft.count, 4))) {
                 add(sequence.getOrNull(index) ?: draft.repeatMessage.ifBlank { "تنبيه!" })
             }
         }
         preview.text = buildString {
             append(name)
-            append("\nعدد التنبيهات: ${draft.count.coerceIn(1, 30)}")
+            append("\nعدد التنبيهات: ${if (draft.count == 0) "∞ (بلا نهاية)" else draft.count.toString()}")
             append("\nالفاصل: ${draft.pauseSeconds.coerceIn(0, 5)} ثانية")
             append("\n\n")
             firstMessages.forEachIndexed { index, message ->
                 append("${index + 1}. ${message.take(100)}")
                 if (index < firstMessages.lastIndex) append("\n")
             }
-            if (draft.count > 4) append("\n…")
+            if (draft.count == 0 || draft.count > 4) append("\n…")
         }
     }
 
@@ -858,7 +858,7 @@ private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
         val name = draft.name.trim()
         if (name.isEmpty()) return "أدخل اسم السيناريو"
         if (name.length > MAX_NAME_LENGTH) return "اسم السيناريو طويل جداً"
-        if (draft.count !in 1..30) return "عدد التنبيهات يجب أن يكون بين 1 و30"
+        if (draft.count !in 0..MAX_COUNT) return "عدد التنبيهات: 0 (بلا نهاية) أو من 1 إلى $MAX_COUNT"
         if (draft.pauseSeconds !in 0..5) return "الفاصل الزمني غير صالح"
         val messages = draft.messages.map { it.trim() }.filter { it.isNotEmpty() }
         if (messages.any { it.length > MAX_MESSAGE_LENGTH }) return "لا يمكن أن تتجاوز الرسالة 500 حرف"
@@ -884,7 +884,7 @@ private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
             .put("name", draft.name.trim())
             .put("messages", messages)
             .put("repeat", draft.repeatMessage.trim().ifEmpty { draft.messages.lastOrNull().orEmpty() })
-            .put("count", draft.count.coerceIn(1, 30))
+            .put("count", draft.count.coerceIn(0, MAX_COUNT))
             .put("pause", draft.pauseSeconds.coerceIn(0, 5))
             .put("url", normalizeUrl(draft.targetUrl))
             .put("image", imageData)
@@ -991,7 +991,7 @@ private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
         }
         val messages = if (scenario.messageMode == 1) listOf(scenario.repeatMessage) else scenario.messages
         val rendered = buildList {
-            for (i in 0 until scenario.count.coerceIn(1, 30)) {
+            for (i in 0 until (if (scenario.count == 0) 30 else scenario.count.coerceIn(1, 30))) {
                 add(messages.getOrNull(i) ?: scenario.repeatMessage.ifBlank { "تنبيه!" })
             }
         }
@@ -1106,7 +1106,7 @@ private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
         return PopScenario(
             name = decoded.optString("name", "N5CR4").take(MAX_NAME_LENGTH),
             targetUrl = decoded.optString("url", ""),
-            count = decoded.optInt("count", 1).coerceIn(1, 30),
+            count = decoded.optInt("count", 1).coerceIn(0, MAX_COUNT),
             messageMode = if (messages.isEmpty()) 1 else 0,
             messages = messages,
             repeatMessage = decoded.optString("repeat", messages.lastOrNull() ?: "تنبيه!").take(MAX_MESSAGE_LENGTH),
