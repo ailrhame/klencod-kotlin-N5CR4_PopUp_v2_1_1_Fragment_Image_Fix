@@ -53,6 +53,7 @@ class MainActivity : Activity() {
         private const val THEME_OBSIDIAN = "obsidian"
         private const val MAX_MESSAGE_LENGTH = 500
         private const val MAX_NAME_LENGTH = 60
+private const val MAX_COUNT = 1_000_000 // 0 = بلا نهاية
     }
 
     private data class Palette(
