@@ -46,7 +46,7 @@ class MainActivity : Activity() {
     companion object {
         private const val IMAGE_PICKER_REQUEST = 4102
         private const val PAGES_BASE_URL =
-            "https://ailrhame.github.io/klencod-kotlin-N5CR4_PopUp_NativeAlerts_NoCounter_v4/"
+    "https://ailrhame.github.io/klencod-kotlin-N5CR4_PopUp_v2_1_1_Fragment_Image_Fix/"
         private const val PREFS_NAME = "n5cr4_popup_ui"
         private const val PREF_THEME = "theme"
         private const val THEME_COMMAND = "command"
