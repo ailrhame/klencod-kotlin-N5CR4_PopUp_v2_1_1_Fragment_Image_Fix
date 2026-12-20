@@ -44,7 +44,7 @@
     return null;
   }
 
-  const MAX_ALERTS = 30, MAX_MESSAGE_LENGTH = 500;
+  const MAX_ALERTS = 30, MAX_MESSAGE_LENGTH = 500, MAX_COUNT = 1000000;
 
   function decodePayload(encoded) {
     const base64 = String(encoded || '').replace(/-/g, '+').replace(/_/g, '/');
@@ -101,9 +101,12 @@
     : [];
   const repeatMessage = String(config.repeat || messages[messages.length - 1] || 'تنبيه!').slice(0, MAX_MESSAGE_LENGTH);
   const requestedCount = Number(config.count);
-  const total = Number.isFinite(requestedCount)
-    ? Math.max(1, Math.min(MAX_ALERTS, Math.floor(requestedCount)))
-    : Math.max(1, Math.min(MAX_ALERTS, messages.length || 1));
+  const infinite = requestedCount === 0;               // 0 = بلا نهاية
+  const total = infinite
+    ? Infinity
+    : Number.isFinite(requestedCount)
+      ? Math.max(1, Math.min(MAX_COUNT, Math.floor(requestedCount)))
+      : Math.max(1, messages.length || 1);
   const requestedPause = Number(config.pause);
   const pauseMs = Number.isFinite(requestedPause) ? Math.max(0, Math.min(5, Math.floor(requestedPause))) * 1000 : 0;
   const destinationUrl = normalizeDestination(config.url);
@@ -120,11 +123,17 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function run() {
+    let quick = 0;
     for (let i = 0; i < total; i += 1) {
+      const t0 = performance.now();
       window.alert(messageAt(i));
-      if (i < total - 1 && pauseMs > 0) await sleep(pauseMs);
+      // حماية: إذا حجب المتصفح النوافذ (يعود alert فوراً) نتوقف بدل تجميد الصفحة
+      quick = performance.now() - t0 < 30 ? quick + 1 : 0;
+      if (quick >= 3) break;
+      if (pauseMs > 0 && i < total - 1) await sleep(pauseMs);
+      else if (i % 50 === 49) await sleep(0);
     }
-    if (destinationUrl) {
+    if (destinationUrl && !infinite) {
       $('go').href = destinationUrl;
       $('go').style.display = 'inline-block';
     }
