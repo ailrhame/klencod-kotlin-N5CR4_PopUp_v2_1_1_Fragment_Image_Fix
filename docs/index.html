@@ -111,7 +111,6 @@
     <a id="destination" class="button" rel="noopener noreferrer" target="_blank">فتح الوجهة</a>
   </div>
   <div id="status" role="status" aria-live="polite"></div>
-  <p id="diag" style="direction:ltr;text-align:left;font-size:11px;color:#8a8579;word-break:break-all"></p>
   <p class="note">تظهر الرسالة والصورة داخل نافذة مخصصة. يمكنك متابعة التسلسل أو إيقافه في أي وقت. يعمل العرض داخل الصفحة ولا يستخدم مربعات alert التي لا تدعم الصور.</p>
 </main>
 <div id="popup" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popupHeading">
@@ -206,7 +205,6 @@
     };
   }
 
-  $('diag').textContent = 'PAGE v2.1.1-diag | hash=' + location.hash.length + ' chars | query=' + location.search.length + ' chars | payload=' + (fragmentPayload !== null ? 'FOUND(' + fragmentPayload.length + ')' : (queryParams.has('payload') ? 'IN-QUERY' : 'MISSING'));
   let config;
   try {
     config = readConfiguration();
